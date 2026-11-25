@@ -1,0 +1,23 @@
+# Node
+node_modules/
+coverage/
+npm-debug.log*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+.terraform.lock.hcl.bak
+crash.log
+
+# Secretos y entorno
+.env
+*.env
+kubeconfig*
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
