@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pf-app
+  namespace: pf-app
+  labels:
+    app: pf-app
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: pf-app
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pf-app-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: pf-app
+      rules:
+        - alert: PfAppCaida
+          expr: kube_deployment_status_replicas_available{namespace="pf-app", deployment="pf-app"} < 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "La app pf-app no tiene replicas disponibles"
+
+        - alert: PfAppCpuAlta
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="pf-app", container="app"}[2m]))
+            /
+            sum(kube_pod_container_resource_requests{namespace="pf-app", container="app", resource="cpu"})
+            > 0.8
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU de pf-app por encima del 80% de lo reservado"
+
+        - alert: PfAppMaximoReplicas
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace="pf-app"}
+            >= kube_horizontalpodautoscaler_spec_max_replicas{namespace="pf-app"}
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "El HPA llego al maximo de replicas, revisar capacidad y costos"
