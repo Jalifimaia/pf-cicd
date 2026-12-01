@@ -1,0 +1,21 @@
+name: FinOps - limpieza de imagenes
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  packages: write
+
+jobs:
+  limpiar-ghcr:
+    name: Borrar imagenes viejas de GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          package-name: pf-cicd-app
+          package-type: container
+          min-versions-to-keep: 5
