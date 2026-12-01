@@ -24,4 +24,10 @@ describe('API', () => {
     const res = await request(app).get('/');
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
+
+   test('Envia headers de seguridad', async () => {
+    const res = await request(app).get('/');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['content-security-policy']).toBeDefined();
+  });
 });

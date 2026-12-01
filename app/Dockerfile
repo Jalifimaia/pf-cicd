@@ -6,6 +6,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 # Etapa 2: imagen final
 FROM node:24-alpine AS runtime
+RUN apk upgrade --no-cache
 ENV NODE_ENV=production
 WORKDIR /app
 

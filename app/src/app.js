@@ -6,6 +6,18 @@ const app = express();
 // Seguridad: no revelar que el servidor usa Express
 app.disable('x-powered-by');
 
+// Headers de seguridad (detectados por OWASP ZAP)
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'Cache-Control': 'no-store',
+  });
+  next();
+});
+
 // ----- Métricas para Prometheus -----
 const register = new client.Registry();
 
@@ -30,7 +42,7 @@ app.use((req, res, next) => {
 
 // ----- Endpoints -----
 app.get('/', (req, res) => {
-  res.json({ message: 'Hola desde el pipeline CI/CD ', version: process.env.APP_VERSION || 'dev' });
+  res.json({ message: 'Hola desde el pipeline CI/CD', version: process.env.APP_VERSION || 'dev' });
 });
 
 // Kubernetes lo usa para saber si el pod está sano
